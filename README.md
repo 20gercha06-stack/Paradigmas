@@ -8,7 +8,7 @@ Las reglas de negocio están en `agenda_funcional.js` como **funciones puras** (
 1. `npm install`
 2. Copia `.env.example` a `.env` y llena `DB_HOST`, `DB_USER`, `DB_PASSWORD`, `DB_NAME=gestor_citas`, `DB_PORT=3306` y `PORT=3000`. 
 3. En MySQL ejecuta, en este orden: `bases/baseTablas.sql` y después `bases/scriptEjem.sql`.
-   (Si ya tenías una versión anterior de `gestor_citas`, el primer script falla porque las tablas existen: borra la base con `DROP DATABASE gestor_citas;` y vuelve a empezar.)
+   
 4. `npm start` y abre http://localhost:3000
 
 ## Usuarios de ejemplo (contraseña de todos: `Pass123!`)
