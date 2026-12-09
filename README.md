@@ -1,4 +1,4 @@
-# Gestor de citas del hospital (MediGest adaptado al proyecto de Paradigmas)
+# Gestor de citas del hospital (MediGest)
 
 Sistema web con **cuatro portales** (paciente, doctor, recepcionista y administrador) sobre **MySQL**.
 Las reglas de negocio están en `agenda_funcional.js` como **funciones puras** (paradigma funcional);
