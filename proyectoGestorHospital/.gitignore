@@ -1,0 +1,4 @@
+.env
+node_modules/
+resultados_pruebas.json
+resultados_servidor.json
