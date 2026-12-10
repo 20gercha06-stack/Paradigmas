@@ -5,10 +5,12 @@ Las reglas de negocio están en `agenda_funcional.js` como **funciones puras** (
 `server.js` es la única parte con entrada/salida.
 
 ## Puesta en marcha
+Todo el código está en la carpeta `proyectoGestorHospital/`; los comandos se corren dentro de ella.
+
 1. `npm install`
-2. Copia `.env.example` a `.env` y llena `DB_HOST`, `DB_USER`, `DB_PASSWORD`, `DB_NAME=gestor_citas`, `DB_PORT=3306` y `PORT=3000`. 
-3. En MySQL ejecuta, en este orden: `bases/baseTablas.sql` y después `bases/scriptEjem.sql`.
-   
+2. Crea un archivo `.env` con `DB_HOST`, `DB_USER`, `DB_PASSWORD`, `DB_NAME=gestor_citas`, `DB_PORT=3306` y `PORT=3000`.
+3. Crea la base con `npm run instalar-bd -- --reiniciar` (borra `gestor_citas` si existía y la crea con los datos de ejemplo).
+   También puedes hacerlo a mano en MySQL Workbench: `bases/baseTablas.sql` y después `bases/scriptEjem.sql`.
 4. `npm start` y abre http://localhost:3000
 
 ## Usuarios de ejemplo (contraseña de todos: `Pass123!`)
@@ -36,6 +38,14 @@ Las reglas de negocio están en `agenda_funcional.js` como **funciones puras** (
 
 Los límites (8 h, 48 h, 3 meses) son **inclusivos**: cancelar con exactamente 8 h o agendar con exactamente 48 h sí se permite.
 
+## Crédito del paciente
+Cada paciente tiene un saldo (`Paciente.Saldo`) que ve arriba a la derecha y en la pestaña **Mi Crédito**,
+donde puede agregar o retirar dinero (máx. $50,000 por movimiento, nunca queda negativo).
+Pagar una cita descuenta su costo del saldo; si no alcanza, no se cobra. Los reembolsos por cancelación
+regresan al saldo. Todo queda en `Movimiento_Credito` (Recarga, Retiro, Cobro, Reembolso).
+La regla vive en `aplicarMovimientoCredito` (función pura de `agenda_funcional.js`).
+Si tu base ya existía antes de este cambio y no quieres borrarla, ejecuta **una vez** `bases/actualizar_credito.sql`.
+
 ## Flujo de una cita
 Agendar → pagar (se genera el **Ticket**, como en el UML `Pago.procesar(): Ticket`) → el doctor la marca como **Atendida** el día de la cita.
 Si se cancela ya pagada, el ticket muestra el reembolso del 50 %.
@@ -45,13 +55,13 @@ Para ver el núcleo funcional sin base de datos: `node agenda_funcional.js` (eje
 ## Pruebas
 `npm test` corre:
 - `pruebas_agenda.js`: 30 pruebas de las funciones puras, sin base de datos.
-- `pruebas_servidor.js`: 100 pruebas del servidor contra **MySQL real**, con la hora fija. Crean y borran su propia base `gestor_citas_test` (no tocan `gestor_citas`); el usuario de tu `.env` debe poder crear bases de datos. Si no hay conexión a MySQL se omiten con un aviso.
+- `pruebas_servidor.js`: 114 pruebas del servidor contra **MySQL real**, con la hora fija. Crean y borran su propia base `gestor_citas_test` (no tocan `gestor_citas`); el usuario de tu `.env` debe poder crear bases de datos. Si no hay conexión a MySQL se omiten con un aviso.
 
 ## Estructura
 - `agenda_funcional.js`: reglas como funciones puras (la hora actual entra como parámetro `ahora`) y `main()` de demostración.
 - `conversiones.js`: validación y conversión de datos de entrada, también funciones puras.
 - `server.js`: rutas, sesiones, transacciones (`SELECT ... FOR UPDATE`) y el barrido cada minuto.
-- `bases/baseTablas.sql`: tablas, vistas y triggers de auditoría. `bases/scriptEjem.sql`: datos de ejemplo.
+- `bases/baseTablas.sql`: tablas, vistas y triggers de auditoría. `bases/scriptEjem.sql`: datos de ejemplo. `bases/instalar.js`: crea la base (`npm run instalar-bd`). `bases/actualizar_credito.sql`: agrega el crédito a una base anterior.
 - `public/`: los cuatro portales (`paciente`, `doctor`, `recepcionista`, `administrador`) y `index.html` (acceso y registro).
 
 ## Limitaciones conocidas
